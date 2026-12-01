@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Overnight Millionaire</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #000000;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<style> body,#status{background:#000!important} #status-splash,#status-progress{display:none!important} #status-notice{font-family:system-ui,sans-serif;background:#141418!important;border-color:#b0241e!important;color:#f8eed2!important} #broles-loader{position:fixed;inset:0;background:#000;z-index:9999;transition:opacity .9s ease;pointer-events:none} #broles-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;animation:broles-show .6s ease forwards} #broles-logo .b{animation:broles-pulse 1.8s ease-in-out infinite alternate} #broles-logo .f{position:absolute;inset:0;overflow:hidden;opacity:.9;transform:translateY(100%);will-change:transform} #broles-logo .fi{transform:translateY(-100%);will-change:transform} #broles-logo svg{display:block;width:min(64vw,560px);height:auto;margin:0 auto} #broles-logo .w{color:#f8eed2;font:400 clamp(34px,6vw,64px) Georgia,'Times New Roman',serif;letter-spacing:.01em} #broles-logo .k{display:block;margin-top:10px;font:600 13px system-ui,sans-serif;letter-spacing:.35em;color:#e0706a} @keyframes broles-pulse{from{opacity:.16}to{opacity:.34}} #broles-bills{position:absolute;right:34px;bottom:28px;display:flex;gap:9px;opacity:0;animation:broles-show .5s ease .3s forwards} @keyframes broles-show{to{opacity:1}} #broles-bills i{width:30px;height:14px;background:#5cb85c;border:2px solid #2d7a3a;border-radius:2px;animation:broles-bounce .9s ease-in-out infinite} #broles-bills i:nth-child(2){animation-delay:.15s} #broles-bills i:nth-child(3){animation-delay:.3s} @keyframes broles-bounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}} </style> <script> document.addEventListener('DOMContentLoaded',function(){ var o=document.createElement('div');o.id='broles-loader'; o.innerHTML='<div id="broles-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="190 300 1220 280" preserveAspectRatio="xMidYMid meet"><g id="BROLES" fill="#fff"><g transform="translate(17.0,0)"><path d="M341.0470588235295 330.0Q359.68235294117653 330.0 372.8117647058824 343.1294117647059Q385.9411764705883 356.25882352941176 385.9411764705883 374.8941176470588Q385.9411764705883 393.52941176470586 372.8117647058824 406.8705882352941Q359.68235294117653 420.2117647058824 341.0470588235295 420.2117647058824Q359.68235294117653 420.2117647058824 372.8117647058824 433.34117647058827Q385.9411764705883 446.47058823529414 385.9411764705883 465.1058823529412Q385.9411764705883 483.74117647058824 372.8117647058824 496.8705882352941Q359.68235294117653 510.0 341.0470588235295 510.0H205.9411764705883V330.0Z"/></g><g transform="translate(17.0,0)"><path d="M527.0470588235295 330.0Q545.6823529411765 330.0 558.8117647058824 343.1294117647059Q571.9411764705883 356.25882352941176 571.9411764705883 374.8941176470588Q571.9411764705883 393.52941176470586 558.8117647058824 406.8705882352941Q545.6823529411765 420.2117647058824 527.0470588235295 420.2117647058824H481.7294117647059Q519.0 420.2117647058824 545.4705882352941 446.47058823529414Q571.9411764705883 472.7294117647059 571.9411764705883 510.0H391.9411764705883V330.0Z"/></g><g transform="translate(17.0,0)"><path d="M609.164705882353 491.7882352941176Q579.9411764705883 462.56470588235294 579.9411764705883 421.4823529411765Q579.9411764705883 380.4 609.164705882353 351.1764705882353Q638.3882352941177 321.95294117647063 679.4705882352941 321.95294117647063Q720.5529411764707 321.95294117647063 749.7764705882353 351.1764705882353Q779.0 380.4 779.0 421.4823529411765Q779.0 462.56470588235294 749.7764705882353 491.7882352941176Q720.5529411764707 521.0117647058823 679.4705882352941 521.0117647058823Q638.3882352941177 521.0117647058823 609.164705882353 491.7882352941176Z"/></g><g transform="translate(-17.0,0)"><path d="M910.7882352941176 420.2117647058824H1001.0V510.0H821.0V330.0H910.7882352941176Z"/></g><g transform="translate(-17.0,0)"><path d="M1191.8117647058823 510.0H1083.3882352941177Q1058.4 510.0 1040.8235294117649 492.4235294117647Q1023.2470588235294 474.84705882352944 1023.2470588235294 449.8588235294118Q1023.2470588235294 433.7647058823529 1031.2941176470588 420.2117647058824Q1023.2470588235294 406.2352941176471 1023.2470588235294 390.1411764705882Q1023.2470588235294 365.15294117647056 1040.8235294117649 347.5764705882353Q1058.4 330.0 1083.3882352941177 330.0H1191.8117647058823Z"/></g><g transform="translate(-17.0,0)"><path d="M1258.9529411764706 420.2117647058824Q1240.3176470588235 420.2117647058824 1227.1882352941175 406.8705882352941Q1214.0588235294117 393.52941176470586 1214.0588235294117 374.8941176470588Q1214.0588235294117 356.25882352941176 1227.1882352941175 343.1294117647059Q1240.3176470588235 330.0 1258.9529411764706 330.0H1394.0588235294117V420.2117647058824H1349.1647058823528Q1367.8 420.2117647058824 1380.929411764706 433.34117647058827Q1394.0588235294117 446.47058823529414 1394.0588235294117 465.1058823529412Q1394.0588235294117 483.74117647058824 1380.929411764706 496.8705882352941Q1367.8 510.0 1349.1647058823528 510.0H1214.0588235294117V420.2117647058824Z"/></g></g><path id="star-separation" d="M 800.00000000,321.00000000 C 800.00000000,390.90022965 803.73409439,396.43521349 808.87825563,398.56599485 C 814.02241687,400.69677620 820.57664495,399.42335505 851.00000000,369.00000000 C 820.57664495,399.42335505 819.30322380,405.97758313 821.43400515,411.12174437 C 823.56478651,416.26590561 829.09977035,420.00000000 1249.88737353,420.00000000 C 829.09977035,420.00000000 823.56478651,423.73409439 821.43400515,428.87825563 C 819.30322380,434.02241687 820.57664495,440.57664495 851.00000000,471.00000000 C 820.57664495,440.57664495 814.02241687,439.30322380 808.87825563,441.43400515 C 803.73409439,443.56478651 800.00000000,449.09977035 800.00000000,519.00000000 C 800.00000000,449.09977035 796.26590561,443.56478651 791.12174437,441.43400515 C 785.97758313,439.30322380 779.42335505,440.57664495 749.00000000,471.00000000 C 779.42335505,440.57664495 780.69677620,434.02241687 778.56599485,428.87825563 C 776.43521349,423.73409439 770.90022965,420.00000000 330.40088235,420.00000000 C 770.90022965,420.00000000 776.43521349,416.26590561 778.56599485,411.12174437 C 780.69677620,405.97758313 779.42335505,399.42335505 749.00000000,369.00000000 C 779.42335505,399.42335505 785.97758313,400.69677620 791.12174437,398.56599485 C 796.26590561,396.43521349 800.00000000,390.90022965 800.00000000,321.00000000 Z" fill="#000"/><path id="star" d="M 800.00000000,339.12960000 C 800.00000000,401.03497725 802.43359945,404.64225983 805.78617350,406.03094147 C 809.13874754,407.41962311 813.41029619,406.58970381 838.00000000,382.00000000 C 813.41029619,406.58970381 812.58037689,410.86125246 813.96905853,414.21382650 C 815.35774017,417.56640055 818.96502275,420.00000000 1226.43352942,420.00000000 C 818.96502275,420.00000000 815.35774017,422.43359945 813.96905853,425.78617350 C 812.58037689,429.13874754 813.41029619,433.41029619 838.00000000,458.00000000 C 813.41029619,433.41029619 809.13874754,432.58037689 805.78617350,433.96905853 C 802.43359945,435.35774017 800.00000000,438.96502275 800.00000000,500.87040000 C 800.00000000,438.96502275 797.56640055,435.35774017 794.21382650,433.96905853 C 790.86125246,432.58037689 786.58970381,433.41029619 762.00000000,458.00000000 C 786.58970381,433.41029619 787.41962311,429.13874754 786.03094147,425.78617350 C 784.64225983,422.43359945 781.03497725,420.00000000 354.88235294,420.00000000 C 781.03497725,420.00000000 784.64225983,417.56640055 786.03094147,414.21382650 C 787.41962311,410.86125246 786.58970381,406.58970381 762.00000000,382.00000000 C 786.58970381,406.58970381 790.86125246,407.41962311 794.21382650,406.03094147 C 797.56640055,404.64225983 800.00000000,401.03497725 800.00000000,339.12960000 Z" fill="#fff"/><g id="ATELIER" fill="#fff"><path d="M235.6855192437362 531.0H237.52747362489038L250.2295628769115 561.0H247.9202796523889L243.73354496289704 551.1252605655293H229.4185497121739L225.2504596951109 561.0H222.9411764705883ZM243.14817187603902 549.3479565215523 236.60649643431327 533.6237025448388 229.94302460547635 549.3479565215523Z"/><path d="M444.1727446117767 532.9637507682654H433.1831930208764V561.0H431.03299552832266V532.9637507682654H420.04344393742235V531.0H444.1727446117767Z"/><path d="M633.9750812762194 559.0362492317346V561.0H613.9866256722876V531.0H633.5947995860785V532.9637507682654H616.1368231648413V544.7360304641397H631.3876881349488V546.606557870261H616.1368231648413V559.0362492317346Z"/><path d="M803.7889623367303 561.0V531.0H805.939159829284V559.0362492317346H823.8519966303774V561.0Z"/><path d="M993.6658776908882 561.0V531.0H995.816075183442V561.0Z"/><path d="M1185.6184118478845 559.0362492317346V561.0H1165.6299562439528V531.0H1185.2381301577439V532.9637507682654H1167.7801537365065V544.7360304641397H1183.031018706614V546.606557870261H1167.7801537365065V559.0362492317346Z"/><path d="M1355.4322929083955 561.0V531.0H1367.923230600462Q1369.838319547326 531.0 1371.4271847495247 531.8003348132739Q1373.0160499517235 532.6006696265479 1374.1823799426547 533.9384957901207Q1375.348709933586 535.2763219536935 1376.001157422916 536.9285674375824Q1376.6536049122465 538.5808129214714 1376.6536049122465 540.3082431113995Q1376.6536049122465 542.5203187387983 1375.7656749522607 544.4621046388186Q1374.877744992275 546.4038905388388 1373.2969900936432 547.7137496937684Q1371.7162351950112 549.0236088486979 1369.6023471060257 549.3417803126357L1377.058823529412 561.0H1374.5904545729204L1367.3204248738225 549.6587397439258H1357.5824904009492V561.0ZM1357.5824904009492 547.6949889756605H1368.1071372137762Q1370.071867923331 547.6949889756605 1371.493537089994 546.6399210029786Q1372.9152062566573 545.5848530302965 1373.6999845019604 543.8885359763094Q1374.4847627472639 542.1922189223225 1374.4847627472639 540.3082431113995Q1374.4847627472639 538.358404930652 1373.5825462747948 536.6832146372283Q1372.6803298023256 535.0080243438047 1371.1716715052744 533.9858875560351Q1369.6630132082232 532.9637507682654 1367.8300072383176 532.9637507682654H1357.5824904009492Z"/></g></svg></div><div id="broles-bills"><i></i><i></i><i></i></div>'; document.body.appendChild(o); /* logo en dos capas: base palpitando y relleno que sube de abajo arriba como barra de carga. Tramos: 0-10 % nada más abrir (sin esperar a nada), 10-90 % con la carga real (35 % descarga del motor, 65 % montaje del juego: window.brolesProgress) y 90-100 % con ease in/out cuando el juego ya está listo. El relleno se mueve SOLO con transform (ventana que baja y logo que sube lo mismo): esas transiciones las anima el compositor del navegador aunque el motor tenga ocupado el hilo principal; con clip-path o requestAnimationFrame se congelaba a tirones. */ var L=document.getElementById('broles-logo'),S=L.innerHTML; L.innerHTML='<div class="b">'+S+'</div><div class="f"><div class="fi">'+S+'</div></div>'; var F=L.querySelector('.f'),FI=L.querySelector('.fi'),shown=0; function setD(d,dur,ease){shown=d; var tr='transform '+dur+'s '+ease; F.style.transition=tr; FI.style.transition=tr; var y=((1-d)*100).toFixed(2); F.style.transform='translateY('+y+'%)'; FI.style.transform='translateY(-'+y+'%)';} function prog(){var sp=document.getElementById('status-progress'),dl=0; if(sp&&sp.max>0&&sp.value>0)dl=Math.min(1,sp.value/sp.max); if(window.brolesProgress>0)dl=1; return 0.35*dl+0.65*Math.min(1,window.brolesProgress||0);} requestAnimationFrame(function(){requestAnimationFrame(function(){setD(0.1,0.9,'cubic-bezier(.45,0,.55,1)');});}); var t0=Date.now(),done=false; /* cada aviso de la carga apunta un poco por delante y tarda en llegar: entre avisos (con el hilo ocupado) la barra sigue subiendo sola */ var ra=setInterval(function(){if(done||Date.now()-t0<900)return; var d=Math.min(0.9,0.1+0.8*prog()+0.04); if(d>shown+0.004)setD(d,1.8,'cubic-bezier(.25,.1,.25,1)');},150); /* los billetes aparecen solos por CSS (un temporizador de JS se retrasaba mientras el motor ocupa el hilo) */ function close(){done=true;clearInterval(ra);var wait=Math.max(0,1000-(Date.now()-t0)); setTimeout(function(){setD(1,1.1,'cubic-bezier(.45,0,.55,1)'); setTimeout(function(){o.style.opacity='0';setTimeout(function(){o.remove();},950);},1200);},wait);} var iv=setInterval(function(){var n=document.getElementById('status-notice'); if(n&&n.textContent.trim()&&getComputedStyle(n).display!=='none'){clearInterval(iv);o.remove();return;} if(window.brolesReady||Date.now()-t0>90000){clearInterval(iv);close();}},200); }); </script> <style> html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} canvas{touch-action:none} </style> <script> /* iPhone abierto desde la pantalla de inicio: la página ya no está dentro del marco de itch y Safari se queda los arrastres para hacer scroll y el rebote, así que el joystick no recibía el movimiento. Se bloquean aquí. */ (function(){ var stop=function(e){if(e.touches&&e.touches.length>0)e.preventDefault();}; document.addEventListener('touchmove',stop,{passive:false}); document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false}); document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false}); })(); </script> <script> /* Lector de toques propio, por debajo del motor: en algunos iPhone (18 Pro Max) los arrastres no llegaban al joystick a través del motor. Aquí se sigue el dedo que empieza en la mitad izquierda con los eventos del navegador (toques y, si no hay, punteros) y el juego lo lee cada fotograma (window.brolesStickState). También cuenta los eventos para el diagnóstico (?touchdebug). */ (function(){ var T={n:{},left:null,touchSeen:false}; window.brolesTouch=T; function cnt(k){T.n[k]=(T.n[k]||0)+1;} function cv(){var c=document.querySelector('canvas');var r=c?c.getBoundingClientRect():null;return (r&&r.width>0&&r.height>0)?r:{left:0,top:0,width:window.innerWidth,height:window.innerHeight};} function startL(id,x,y){var r=cv();if(!T.left&&x<r.left+r.width*0.5)T.left={id:id,sx:x,sy:y,x:x,y:y};} function moveL(id,x,y){if(T.left&&T.left.id===id){T.left.x=x;T.left.y=y;}} function endL(id){if(T.left&&T.left.id===id)T.left=null;} var o={capture:true,passive:false}; window.addEventListener('touchstart',function(e){T.touchSeen=true;cnt('ts');for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];startL('t'+t.identifier,t.clientX,t.clientY);}},o); window.addEventListener('touchmove',function(e){cnt('tm');for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];moveL('t'+t.identifier,t.clientX,t.clientY);}},o); var te=function(k){return function(e){cnt(k);for(var i=0;i<e.changedTouches.length;i++)endL('t'+e.changedTouches[i].identifier);};}; window.addEventListener('touchend',te('te'),o); window.addEventListener('touchcancel',te('tc'),o); window.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch')return;cnt('pd');if(!T.touchSeen)startL('p'+e.pointerId,e.clientX,e.clientY);},o); window.addEventListener('pointermove',function(e){if(e.pointerType!=='touch')return;cnt('pm');if(!T.touchSeen)moveL('p'+e.pointerId,e.clientX,e.clientY);},o); var pe=function(k){return function(e){if(e.pointerType!=='touch')return;cnt(k);if(!T.touchSeen)endL('p'+e.pointerId);};}; window.addEventListener('pointerup',pe('pu'),o); window.addEventListener('pointercancel',pe('pc'),o); window.addEventListener('blur',function(){T.left=null;}); window.brolesStickState=function(){var l=T.left,r=cv();if(!l)return '0,0,0,0,0';return [1,(l.sx-r.left)/r.width,(l.sy-r.top)/r.height,(l.x-r.left)/r.width,(l.y-r.top)/r.height].join(',');}; window.brolesTouchCounts=function(){var s=[];for(var k in T.n)s.push(k+':'+T.n[k]);return s.join(' ')+' '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,60);}; })(); </script> <script> /* Diagnóstico táctil sin depender de la URL (dentro de itch el juego va en un marco con su propia dirección): 5 toques seguidos en la esquina de arriba a la izquierda lo abren y lo cierran. Muestra qué toques llegan a la página, si el juego los está leyendo y el dispositivo. */ (function(){ var taps=[],box=null,iv=null; function txt(){var T=window.brolesTouch||{n:{}},l=T.left,s=[];for(var k in T.n)s.push(k+':'+T.n[k]);var st=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;return 'DIAGNÓSTICO TÁCTIL '+(navigator.userAgent.match(/OS [0-9_]+/)||['?'])[0]+' · '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+' · '+(st?'pantalla de inicio':(top!==self?'en marco':'pestaña'))+' eventos: '+(s.join(' ')||'ninguno')+' joystick (página): '+(l?('SÍ '+Math.round(l.x-l.sx)+','+Math.round(l.y-l.sy)):'no')+' el juego lee: '+(window.brolesPoll||0)+' veces · listo: '+(window.brolesReady?'sí':'no');} function toggle(){if(box){clearInterval(iv);box.remove();box=null;return;}box=document.createElement('pre');box.style.cssText='position:fixed;left:8px;top:8px;z-index:10000;margin:0;padding:8px 10px;background:rgba(0,0,0,.82);color:#7fffa0;font:12px/1.35 ui-monospace,monospace;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-width:92vw';document.body.appendChild(box);box.textContent=txt();iv=setInterval(function(){box.textContent=txt();},250);} window.addEventListener('touchstart',function(e){var t=e.changedTouches[0];if(!t||t.clientX>90||t.clientY>90)return;var now=Date.now();taps=taps.filter(function(x){return now-x<3000;});taps.push(now);if(taps.length>=5){taps=[];toggle();}},{capture:true,passive:true}); window.brolesTouchDiag=function(on){if(!!box!==!!on)toggle();try{localStorage.setItem('broles_tdiag',on?'1':'0');}catch(e){}}; var keep=false;try{keep=localStorage.getItem('broles_tdiag')==='1';}catch(e){} if(keep||location.search.indexOf('touchdebug')>=0)document.addEventListener('DOMContentLoaded',toggle); })(); </script> <meta name="apple-mobile-web-app-capable" content="yes"> <meta name="mobile-web-app-capable" content="yes"> <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> <meta name="apple-mobile-web-app-title" content="Overnight Millionaire"> <style> #broles-fs{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9998;max-width:min(92vw,520px);background:rgba(20,20,24,.94);color:#f8eed2;border:1px solid #b0241e;border-radius:12px;padding:12px 14px;font:500 14px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center} #broles-fs b{color:#e0706a} #broles-fs button{flex:none;background:#2d7a3a;color:#fff;border:0;border-radius:8px;padding:8px 10px;font:600 13px system-ui,sans-serif} #broles-fs button.x{background:#333} </style> <script> (function(){ /* Pantalla completa en móvil. Android/iPad: Fullscreen API al primer toque. iPhone no la tiene para juegos: la única forma es abrir el juego fuera del marco de itch.io y añadirlo a la pantalla de inicio (sin barras). */ var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;if(!touch)return; var ua=navigator.userAgent,iphone=/iPhone|iPod/.test(ua); var standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches; var vp=document.querySelector('meta[name=viewport]');if(vp&&vp.content.indexOf('viewport-fit')<0)vp.content+=', viewport-fit=cover'; if(standalone)return; var de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen; if(req&&!iphone){var once=function(){document.removeEventListener('touchend',once,true);try{var r=req.call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){});}catch(e){}}; document.addEventListener('touchend',once,true);return;} if(!iphone)return; /* itch sirve todos los juegos HTML desde el mismo dominio: la clave lleva la ruta del juego (demo y completo por separado) y el aviso vuelve a salir a los 3 días */ var HK='broles_fs_hint:'+location.pathname; var es=(navigator.language||'').slice(0,2)==='es',framed=window.top!==window.self; var txt=framed?(es?'Para jugar a <b>pantalla completa</b>: pulsa <b>Abrir</b> (el juego solo, sin la página de itch) y ahí Compartir → <b>Añadir a pantalla de inicio</b>.':'For <b>fullscreen</b>: tap <b>Open</b> (the game alone, without the itch page), then Share → <b>Add to Home Screen</b>.') :(es?'Para jugar a <b>pantalla completa</b>: Compartir → <b>Añadir a pantalla de inicio</b> y ábrelo desde ahí.':'For <b>fullscreen</b>: Share → <b>Add to Home Screen</b>, then open it from there.'); document.addEventListener('DOMContentLoaded',function(){ var d=document.createElement('div');d.id='broles-fs';d.innerHTML='<span>'+txt+'</span>'+(framed?'<button class="o">'+(es?'Abrir':'Open')+'</button>':'')+'<button class="x">✕</button>'; document.body.appendChild(d); var o=d.querySelector('.o');if(o)o.onclick=function(){window.open(location.href,'_blank');}; d.querySelector('.x').onclick=function(){d.remove();}; }); })(); </script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--false fullsize--false use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8526312,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
+<script defer src="https://static.itch.io/htmlgame.js" type="text/javascript"></script>
