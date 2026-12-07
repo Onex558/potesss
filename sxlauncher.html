@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eaglercraft Launcher</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #1a1d24;
+      --surface2: #242830;
+      --border: #2e333d;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #55c57a;
+      --accent-hover: #6dd48f;
+      --warn: #e5c07b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(180deg, #1a1d24 0%, #0f1115 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 1rem 1.25rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+    h1 span { color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .controls {
+      max-width: 720px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      gap: 0.75rem; justify-content: center; align-items: center;
+    }
+    #search {
+      flex: 1 1 280px; max-width: 420px; padding: 0.7rem 1rem;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.95rem; outline: none;
+    }
+    #search:focus { border-color: var(--accent); }
+    .filter-btn {
+      padding: 0.55rem 0.9rem; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.85rem; cursor: pointer;
+    }
+    .filter-btn:hover { background: var(--surface2); color: var(--text); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #0f1115; font-weight: 600; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .stats { display: flex; gap: 1rem; margin-bottom: 1.25rem; color: var(--muted); font-size: 0.875rem; }
+    .stats strong { color: var(--text); }
+    .note {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.85rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: var(--muted);
+    }
+    .note strong { color: var(--warn); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .card-title { font-weight: 600; font-size: 0.95rem; word-break: break-word; line-height: 1.35; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .tag {
+      font-size: 0.7rem; padding: 0.15rem 0.45rem; border-radius: 4px;
+      background: var(--surface2); color: var(--muted); text-transform: uppercase;
+    }
+    .tag.wasm { color: #61afef; }
+    .tag.js { color: #e5c07b; }
+    .tag.client { color: #c678dd; }
+    .tag.official { color: var(--accent); }
+    .tag.legacy { color: #e06c75; }
+    .tag.modpack { color: #56b6c2; }
+    .play-btn {
+      margin-top: auto; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.55rem 0.9rem; border-radius: 6px; border: none;
+      background: var(--accent); color: #0f1115; font-weight: 600; font-size: 0.875rem;
+      cursor: pointer; width: 100%;
+    }
+    .play-btn:hover { background: var(--accent-hover); }
+    .play-btn:disabled { opacity: 0.6; cursor: wait; }
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); display: none; }
+    footer {
+      text-align: center; padding: 1.5rem 1rem; color: var(--muted);
+      font-size: 0.8rem; border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* PLAYER OVERLAY */
+    #player {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      flex-direction: column;
+    }
+    #player.active { display: flex; }
+    .player-bar {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.5rem 0.75rem; background: #111; border-bottom: 1px solid #222; flex-shrink: 0;
+    }
+    .player-bar .back-btn {
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.85rem; cursor: pointer;
+    }
+    .player-bar .back-btn:hover { background: var(--border); }
+    .player-bar .title {
+      flex: 1; font-size: 0.9rem; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .player-bar .status { font-size: 0.8rem; color: var(--muted); }
+    #game-frame {
+      flex: 1; width: 100%; border: none; background: #000;
+    }
+    .loading-overlay {
+      position: absolute; inset: 0; top: 42px;
+      background: var(--bg); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1rem; z-index: 10;
+    }
+    .loading-overlay.hidden { display: none; }
+    .spinner {
+      width: 40px; height: 40px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: var(--muted); font-size: 0.95rem; text-align: center; max-width: 320px; }
+    .loading-error { color: #e06c75; font-size: 0.9rem; text-align: center; max-width: 360px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Eaglercraft <span>Launcher</span></h1>
+    <p class="subtitle">All versions & clients </p>
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search versions, clients, WASM, 1.8, 26.3..." autocomplete="off" />
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="official">Official</button>
+      <button class="filter-btn" data-filter="client">Clients</button>
+      <button class="filter-btn" data-filter="wasm">WASM</button>
+      <button class="filter-btn" data-filter="js">JS</button>
+      <button class="filter-btn" data-filter="modpack">Modpacks</button>
+      <button class="filter-btn" data-filter="legacy">Legacy</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="note">
+      <strong>How it works:</strong> Click Play → the launcher fetches the HTML, turns it into a real webpage (Blob), and runs it inside this page. No more source code. Press <strong>Back</strong> or <kbd>Esc</kbd> to return.
+    </div>
+    <div class="stats">
+      <span>Showing <strong id="count">0</strong> of <strong id="total">0</strong></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">No matches found.</div>
+  </main>
+
+  <footer>
+    Collection:
+    <a href="https://github.com/MilkdromedaStudios/all-of-eaglercraft" target="_blank" rel="noopener">MilkdromedaStudios/all-of-eaglercraft</a>
+    · Not affiliated with Mojang or Microsoft
+  </footer>
+
+  <!-- PLAYER -->
+  <div id="player">
+    <div class="player-bar">
+      <button class="back-btn" id="back-btn">← Back</button>
+      <div class="title" id="player-title">Loading...</div>
+      <div class="status" id="player-status">Loading...</div>
+    </div>
+    <div class="loading-overlay" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loading-text">Downloading client...</div>
+      <div class="loading-error" id="loading-error" style="display:none;"></div>
+    </div>
+    <iframe id="game-frame" allowfullscreen allow="fullscreen *; autoplay *; gamepad *; pointer-lock *; clipboard-write *"></iframe>
+  </div>
+
+  <script>
+    // Prefer jsDelivr (correct MIME + CORS). Fallback to raw if needed.
+    const BASE_JSDELIVR = "https://cdn.jsdelivr.net/gh/MilkdromedaStudios/all-of-eaglercraft@main/";
+    const BASE_RAW = "https://raw.githubusercontent.com/MilkdromedaStudios/all-of-eaglercraft/main/";
+
+    const FILES = [
+      "1.21.11 17 WASM.html","3TERN4L Client V2.1.html","ActX WASM v1.8.0.html","Aerospace Client 26.3.html",
+      "Alpha 1.0.1 01 JS.html","ArchMC Eaglercraft 26.2.html","ArchMC Eaglercraft 26.3.html","Archimedes Client.html",
+      "Astra 1.12.html","Astra 1.8 New.html","Astra 1.8.html","Astra JS.html","Astra WASM.html","AuraClientBeta.html",
+      "AutoClient.html","Best Hacked Minecraft No AI.html","Camo Client.html","CoderCraft.html",
+      "Crystal Client 1.12 JS.html","Crystal Client 1.12 WASM.html","DeathClient 1.4.1 1.8 Intl.html",
+      "DeathClient 1.4.1 1.8 WASM.html","DragonX Client.html","DragonX Intl V6.html","DragonX Outspect.html",
+      "DragonX V4.html","EB Client Nextgen CU7.html","EVILcraft 1.21.11.html","Eagler Modpack 1.12.2 New.html",
+      "EaglerCreate fast WASM.html","EaglerForge v1 1.8 EN.html","EaglerForge v1 1.8 Intl.html","EaglerLite v1.7.2.html",
+      "Eaglercraft 1.11.2.html","Eaglercraft 1.12 EN.html","Eaglercraft 1.12 Intl.html","Eaglercraft 1.12.2 WASM.html",
+      "Eaglercraft 1.13.2 EN.html","Eaglercraft 1.14 Aether.html","Eaglercraft 1.14.4 WASM.html",
+      "Eaglercraft 1.15.2 JS EN.html","Eaglercraft 1.15.2 WASM.html","Eaglercraft 1.16 u3.html","Eaglercraft 1.17.html",
+      "Eaglercraft 1.3.2.html","Eaglercraft 1.4.7.html","Eaglercraft 1.5.2 Legacy.html","Eaglercraft 1.5.2 sp2.01.html",
+      "Eaglercraft 26.2 Modded.html","Eaglercraft 26.2 Official 2026-11.html","Eaglercraft 26.2 u2.html",
+      "Eaglercraft 26.3.html","Eaglercraft Custom 1.12.2 Beta.html","Eaglercraft Explore.html",
+      "Eaglercraft IR 1.12.2 WASM.html","Eaglercraft IR 1.12.2.html","Eaglercraft IR 1.2.5.html",
+      "Eaglercraft IR 1.5.2.html","Eaglercraft IR 1.6.4.html","Eaglercraft IR 1.8.8 WASM.html",
+      "Eaglercraft IR 1.8.8.html","Eaglercraft IR PixelClient 1.8.8 WASM.html","Eaglercraft IR Winston Horror.html",
+      "Eaglercraft IR a1.2.6.html","Eaglercraft IR b1.1.html","Eaglercraft IR b1.3.html","Eaglercraft IR b1.7.3.html",
+      "Eaglercraft IR c0.30 WASM.html","Eaglercraft Indev.html","Eaglercraft Lite.html","Eaglercraft Magic.html",
+      "Eaglercraft Skyfactory.html","Eaglercraft Tech.html","Eaglercraft Ultimate.html","Eaglercraft Vanilla.html",
+      "Eaglercraft WASM JSPI Explore.html","Eaglercraft WASM JSPI Lite.html","Eaglercraft WASM JSPI Magic.html",
+      "Eaglercraft WASM JSPI Skyfactory.html","Eaglercraft WASM JSPI Tech.html","Eaglercraft WASM JSPI Ultimate.html",
+      "Eaglercraft WASM JSPI Vanilla.html","Eaglercraft Weird Chest Thing.html","EaglercraftX 1.10.2.html",
+      "EaglercraftX 1.12 WASM Official 2026-11.html","EaglercraftX 1.13 WASM.html","EaglercraftX 1.20.6 WASM.html",
+      "EaglercraftX 1.7.10 EN.html","EaglercraftX 1.7.10 WASM.html","EaglercraftX 1.8 EN (2).html",
+      "EaglercraftX 1.8 EN copy.html","EaglercraftX 1.8 EN.html","EaglercraftX 1.8 Intl (2).html",
+      "EaglercraftX 1.8 Intl.html","EaglercraftX 1.8 Official 2026-11.html","EaglercraftX 1.8 WASM.html",
+      "EaglercraftX 194.html","EaglercraftZ 1.20 u4 Beta Intl.html","EaglercraftZ 1.20u3 Intl.html",
+      "EaglercraftZ 1.20u3 WASM.html","EaglyMC u6 JS.html","EaglyMC u6 WASM.html","Eclipse WASM.html",
+      "EclipseClient 1.19 JS.html","EntropyX 1.8 WASM.html","EntropyX 1.8.html","ForestX Client.html",
+      "GX Client.html","Immersive Engineering 1.12 New.html","JEI Biomes O Plenty 1.8.8.html","Justin Client.html",
+      "Kerosene Client.html","Lambda Client.html","LiquidBounce.html","Mega Client.html",
+      "NX Eaglercraft Mobile 1.21.11 WASM.html","Nit Client.html","Nova Client.html","Pi Client.html",
+      "Pixel Client 1.12.2 WASM.html","Pixel Client 1.8.html","Precision Client 1.5.2.html","Prism Client.html",
+      "RavenA NotAnOrange.html","RavenBS.html","Reborn Client.html","Resent Client 1.8 JS.html",
+      "Resent Client 1.8 WASM.html","Resent Client v5 WASM.html","Shadow Client 4.0.html","Solar Client.html",
+      "Starlike Client.html","Tuff Client 1.12 WASM.html","TungSahur1.21.11.html","UwU Client.html",
+      "WispCraft Eaglercraft 26.2 u2.html","Wurst Client.html","Zeta Client.html","clMinceraft I NotMine V6.html",
+      "demon.html","eClient 1 5 2.html","v1.0.7 JS 1.html","v1.0.7 WASM 1.html"
+    ];
+
+    function categorize(name) {
+      const n = name.toLowerCase();
+      const tags = [];
+      if (n.includes("wasm")) tags.push("wasm");
+      if (n.includes(" js") || n.includes("js.html") || (n.includes("js") && !n.includes("wasm"))) tags.push("js");
+      if (n.includes("official") || (n.match(/eaglercraft(x)?\s+(1\.|26\.|indev|alpha|beta)/i) && !n.includes("client") && !n.includes("ir "))) tags.push("official");
+      if (n.includes("client") || n.includes("resent") || n.includes("pixel") || n.includes("shadow") || n.includes("astra") ||
+          n.includes("dragon") || n.includes("entropy") || n.includes("liquid") || n.includes("wurst") || n.includes("nova") ||
+          n.includes("prism") || n.includes("solar") || n.includes("zeta") || n.includes("forestx") || n.includes("aerospace") ||
+          n.includes("archmc") || n.includes("3tern4l") || n.includes("actx") || n.includes("archimedes") || n.includes("aura") ||
+          n.includes("camo") || n.includes("coder") || n.includes("crystal") || n.includes("death") || n.includes("eb client") ||
+          n.includes("evil") || n.includes("forge") || n.includes("gx ") || n.includes("justin") || n.includes("kerosene") ||
+          n.includes("lambda") || n.includes("mega") || n.includes("nit ") || n.includes("pi client") || n.includes("reborn") ||
+          n.includes("starlike") || n.includes("tuff") || n.includes("uwu") || n.includes("wisp") || n.includes("eclipse") ||
+          n.includes("eaglymc")) tags.push("client");
+      if (n.includes("modpack") || n.includes("skyfactory") || n.includes("ultimate") || n.includes("magic") ||
+          n.includes("tech") || n.includes("explore") || n.includes("lite") || n.includes("vanilla") ||
+          n.includes("immersive") || n.includes("jei ") || n.includes("biomes")) tags.push("modpack");
+      if (n.includes("indev") || n.includes("alpha") || n.includes("beta") || n.includes("1.3.") || n.includes("1.4.") ||
+          n.includes("1.5.") || n.includes("legacy") || n.includes("b1.") || n.includes("a1.") || n.includes("c0.")) tags.push("legacy");
+      if (tags.length === 0) tags.push("client");
+      return tags;
+    }
+
+    function displayName(name) {
+      return name.replace(/\.html$/i, "");
+    }
+
+    const grid = document.getElementById("grid");
+    const empty = document.getElementById("empty");
+    const countEl = document.getElementById("count");
+    const totalEl = document.getElementById("total");
+    const searchInput = document.getElementById("search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const player = document.getElementById("player");
+    const frame = document.getElementById("game-frame");
+    const loading = document.getElementById("loading");
+    const loadingText = document.getElementById("loading-text");
+    const loadingError = document.getElementById("loading-error");
+    const playerTitle = document.getElementById("player-title");
+    const playerStatus = document.getElementById("player-status");
+    const backBtn = document.getElementById("back-btn");
+
+    let currentFilter = "all";
+    let query = "";
+    let currentBlobUrl = null;
+
+    totalEl.textContent = FILES.length;
+
+    function render() {
+      const q = query.trim().toLowerCase();
+      const filtered = FILES.filter(name => {
+        const tags = categorize(name);
+        if (currentFilter !== "all" && !tags.includes(currentFilter)) return false;
+        if (!q) return true;
+        return name.toLowerCase().includes(q) || tags.some(t => t.includes(q));
+      });
+      countEl.textContent = filtered.length;
+      grid.innerHTML = "";
+      if (filtered.length === 0) { empty.style.display = "block"; return; }
+      empty.style.display = "none";
+
+      for (const name of filtered) {
+        const tags = categorize(name);
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("div");
+        title.className = "card-title";
+        title.textContent = displayName(name);
+        const tagRow = document.createElement("div");
+        tagRow.className = "tags";
+        for (const t of tags) {
+          const span = document.createElement("span");
+          span.className = "tag " + t;
+          span.textContent = t;
+          tagRow.appendChild(span);
+        }
+        const btn = document.createElement("button");
+        btn.className = "play-btn";
+        btn.textContent = "▶ Play";
+        btn.addEventListener("click", () => launch(name, btn));
+        card.appendChild(title);
+        card.appendChild(tagRow);
+        card.appendChild(btn);
+        grid.appendChild(card);
+      }
+    }
+
+    // Same technique Axiom uses: fetch HTML → Blob(text/html) → iframe
+    function gameDirBase(url) {
+      try {
+        const u = new URL(url);
+        const path = u.pathname.endsWith("/") ? u.pathname : u.pathname.replace(/[^/]+$/, "");
+        return u.origin + path;
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function injectBaseHref(html, pageUrl) {
+      if (!html || /<base\s/i.test(html)) return html;
+      const base = gameDirBase(pageUrl);
+      if (!base) return html;
+      const tag = '<base href="' + base.replace(/"/g, "&quot;") + '">';
+      if (/<head[^>]*>/i.test(html)) {
+        return html.replace(/<head[^>]*>/i, (m) => m + tag);
+      }
+      return tag + html;
+    }
+
+    async function fetchGameHtml(url) {
+      const res = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      let html = await res.text();
+      if (!html || html.length < 40) throw new Error("Empty response");
+      html = injectBaseHref(html, url);
+      return html;
+    }
+
+    function loadHtmlIntoFrame(html) {
+      if (currentBlobUrl) {
+        try { URL.revokeObjectURL(currentBlobUrl); } catch (_) {}
+        currentBlobUrl = null;
+      }
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      currentBlobUrl = URL.createObjectURL(blob);
+      frame.src = currentBlobUrl;
+    }
+
+    async function launch(name, btn) {
+      const encoded = encodeURIComponent(name);
+      // Try jsDelivr first (better CORS + MIME), then raw
+      const urls = [
+        BASE_JSDELIVR + encoded,
+        BASE_RAW + encoded
+      ];
+
+      playerTitle.textContent = displayName(name);
+      playerStatus.textContent = "Downloading...";
+      loadingText.textContent = "Downloading client (big files can take 20–60s)...";
+      loadingError.style.display = "none";
+      loading.classList.remove("hidden");
+      player.classList.add("active");
+      if (btn) { btn.disabled = true; btn.textContent = "Loading..."; }
+
+      // Clear previous
+      frame.src = "about:blank";
+
+      let lastErr = null;
+      for (const url of urls) {
+        try {
+          loadingText.textContent = "Fetching from " + (url.includes("jsdelivr") ? "jsDelivr" : "GitHub") + "...";
+          const html = await fetchGameHtml(url);
+          loadingText.textContent = "Starting game...";
+          loadHtmlIntoFrame(html);
+          playerStatus.textContent = "Running";
+          // Hide loading after a short delay so the client can boot
+          setTimeout(() => {
+            loading.classList.add("hidden");
+          }, 1200);
+          if (btn) { btn.disabled = false; btn.textContent = "▶ Play"; }
+          return;
+        } catch (err) {
+          lastErr = err;
+          console.warn("Failed to load from", url, err);
+        }
+      }
+
+      // Both failed
+      loadingText.textContent = "";
+      loadingError.style.display = "block";
+      loadingError.textContent = "Could not load client: " + (lastErr && lastErr.message ? lastErr.message : "network error");
+      playerStatus.textContent = "Error";
+      if (btn) { btn.disabled = false; btn.textContent = "▶ Play"; }
+    }
+
+    function goBack() {
+      frame.src = "about:blank";
+      if (currentBlobUrl) {
+        try { URL.revokeObjectURL(currentBlobUrl); } catch (_) {}
+        currentBlobUrl = null;
+      }
+      player.classList.remove("active");
+      loading.classList.remove("hidden");
+      loadingError.style.display = "none";
+      playerStatus.textContent = "";
+    }
+
+    backBtn.addEventListener("click", goBack);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && player.classList.contains("active")) goBack();
+    });
+
+    searchInput.addEventListener("input", () => { query = searchInput.value; render(); });
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
