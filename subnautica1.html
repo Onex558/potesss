@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Subnautica</title>
+<link rel="icon" href="https://raw.githack.com/slqntdevss/SubnauticaPort/main/TemplateData/favicon.ico">
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#231f20}
+#unity-container{position:fixed;inset:0;width:100%;height:100%}
+#unity-canvas{display:block;width:100%;height:100%;background:#231f20;outline:none}
+#unity-loading-bar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:160px}
+#unity-logo{width:154px;height:130px;background:url('https://raw.githack.com/slqntdevss/SubnauticaPort/main/TemplateData/unity-logo-dark.png') center no-repeat}
+#unity-progress-bar-empty{width:141px;height:18px;margin:10px auto 0;background:url('https://raw.githack.com/slqntdevss/SubnauticaPort/main/TemplateData/progress-bar-empty-dark.png') center no-repeat}
+#unity-progress-bar-full{width:0%;height:18px;background:url('https://raw.githack.com/slqntdevss/SubnauticaPort/main/TemplateData/progress-bar-full-dark.png') left center no-repeat}
+#unity-warning{position:absolute;left:50%;top:5%;transform:translateX(-50%);z-index:5;background:#fff;padding:10px;display:none;max-width:90%;font:14px Arial}
+#unity-footer{display:none}
+</style>
+<script>
+/* Reassembles this port's split Unity files directly from raw.githack. */
+(function(){
+  const base="https://raw.githack.com/slqntdevss/SubnauticaPort/main/";
+  const splitFiles={
+    "Build/SubnauticaPort.data":{parts:4,size:79669742},
+    "Build/SubnauticaPort.wasm":{parts:4,size:66888904},
+    "StreamingAssets/aa/WebGL/3b9f947d2fc5fdbb104cc85db3281f89_assets_all_0a1e87bf008e58ae15cc7483387165df.bundle":{parts:2,size:27280103},
+    "StreamingAssets/aa/WebGL/519eeda206e144f4982ed67a3d06947b_assets_all_e24dcf86a48b395d4f5ecf3687e7bf67.bundle":{parts:2,size:32338364},
+    "StreamingAssets/aa/WebGL/81b0a270f1033f73263e3265e59c982d_assets_all_a1c44706065d42a2434fc008ccde96ba.bundle":{parts:2,size:33853821},
+    "StreamingAssets/aa/WebGL/a525cb7655e0388cf48d0b6755f95023_5227bee3d85d8cad1dc13b64578898bf.bundle_scenes_all_5227bee3d85d8cad1dc13b64578898bf.bundle":{parts:2,size:23304880},
+    "StreamingAssets/aa/WebGL/cf4135007a404b8d2e0644d997235724_7fa7f04c51252d1670ef1985cd6ac4d6.bundle_scenes_all_7fa7f04c51252d1670ef1985cd6ac4d6.bundle":{parts:3,size:48396036},
+    "StreamingAssets/aa/WebGL/e2f274a029f1a2432c72b18c2acada97_assets_all_84780985728e785f66d89b1a244cbc0b.bundle":{parts:2,size:23429659},
+    "StreamingAssets/aa/WebGL/e9573ef6576d36f0074fd6b0146f005d_assets_all_37bd5d910dcc9822cce490b1c2204008.bundle":{parts:2,size:34694636}
+  };
+  const nativeFetch=window.fetch.bind(window);
+  function partURL(path,index){return base+path.split("/").map(encodeURIComponent).join("/")+".part"+index}
+  function headerValue(input,init,name){
+    const h=(init&&init.headers)||(input instanceof Request?input.headers:null);
+    if(!h)return null;
+    if(h instanceof Headers)return h.get(name);
+    for(const k in h)if(k.toLowerCase()===name.toLowerCase())return h[k];
+    return null;
+  }
+  function mime(path){return /\.wasm$/.test(path)?"application/wasm":/\.json$/.test(path)?"application/json":"application/octet-stream"}
+  window.fetch=function(input,init){
+    const raw=typeof input==="string"?input:input instanceof URL?input.href:input&&input.url;
+    if(!raw)return nativeFetch(input,init);
+    let path;
+    try{
+      const absolute=new URL(raw,document.baseURI).href.split(/[?#]/)[0];
+      if(!absolute.startsWith(base))return nativeFetch(input,init);
+      path=decodeURIComponent(absolute.slice(base.length));
+    }catch(_){return nativeFetch(input,init)}
+    const spec=splitFiles[path];
+    if(!spec)return nativeFetch(input,init);
+    const method=(init&&init.method||(input instanceof Request?input.method:"GET")).toUpperCase();
+    const signal=init&&init.signal||(input instanceof Request?input.signal:undefined);
+    const headers={};
+    const modified=headerValue(input,init,"If-Modified-Since");
+    const etag=headerValue(input,init,"If-None-Match");
+    if(modified)headers["If-Modified-Since"]=modified;
+    if(etag)headers["If-None-Match"]=etag;
+    return nativeFetch(partURL(path,1),{method:method==="HEAD"?"HEAD":"GET",headers,signal}).then(first=>{
+      const responseHeaders=new Headers({"Content-Type":mime(path),"Content-Length":String(spec.size)});
+      ["Last-Modified","ETag"].forEach(k=>{const v=first.headers.get(k);if(v)responseHeaders.set(k,v)});
+      if(first.status===304)return new Response(null,{status:304,statusText:"Not Modified",headers:responseHeaders});
+      if(!first.ok)return first;
+      if(method==="HEAD")return new Response(null,{status:200,statusText:"OK",headers:responseHeaders});
+      const requests=[];
+      for(let i=2;i<=spec.parts;i++)requests.push(nativeFetch(partURL(path,i),{signal}));
+      return Promise.all([Promise.resolve(first),...requests]).then(responses=>{
+        const failed=responses.find(r=>!r.ok);
+        if(failed)return failed;
+        return Promise.all(responses.map(r=>r.arrayBuffer())).then(buffers=>
+          new Response(new Blob(buffers,{type:mime(path)}),{status:200,statusText:"OK",headers:responseHeaders})
+        );
+      });
+    });
+  };
+})();
+</script>
+</head>
+<body>
+<div id="unity-container">
+  <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+  <div id="unity-loading-bar">
+    <div id="unity-logo"></div>
+    <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+  </div>
+  <div id="unity-warning"></div>
+  <div id="unity-footer"><div id="unity-fullscreen-button"></div><div id="unity-build-title">Subnautica</div></div>
+</div>
+<script>
+const canvas=document.querySelector("#unity-canvas");
+const REPO="https://raw.githack.com/slqntdevss/SubnauticaPort/main/";
+const buildUrl=REPO+"Build/";
+function unityShowBanner(message,type){
+  const warning=document.querySelector("#unity-warning");
+  const item=document.createElement("div");
+  item.textContent=message;
+  item.style.cssText=type==="error"?"background:#f44;color:#fff;padding:10px":"background:#ffeb70;color:#111;padding:10px";
+  warning.appendChild(item);
+  warning.style.display="block";
+  if(type!=="error")setTimeout(()=>{item.remove();warning.style.display=warning.children.length?"block":"none"},5000);
+}
+const config={
+  arguments:[],
+  dataUrl:buildUrl+"SubnauticaPort.data",
+  frameworkUrl:buildUrl+"SubnauticaPort.framework.js",
+  codeUrl:buildUrl+"SubnauticaPort.wasm",
+  streamingAssetsUrl:REPO+"StreamingAssets",
+  companyName:"Unknown Worlds",
+  productName:"Subnautica",
+  productVersion:"1.22.83031",
+  showBanner:unityShowBanner
+};
+document.querySelector("#unity-loading-bar").style.display="block";
+const loader=document.createElement("script");
+loader.src=buildUrl+"SubnauticaPort.loader.js";
+loader.onload=()=>{
+  config.devicePixelRatio=/[?&]quality=high/.test(location.search)?window.devicePixelRatio:
+    (/[?&]quality=low/.test(location.search)?0.5:0.75);
+  createUnityInstance(canvas,config,progress=>{
+    document.querySelector("#unity-progress-bar-full").style.width=(100*progress)+"%";
+  }).then(instance=>{
+    window.unityInstance=instance;
+    document.querySelector("#unity-loading-bar").style.display="none";
+  }).catch(error=>{
+    unityShowBanner(error&&error.message?error.message:String(error),"error");
+  });
+};
+loader.onerror=()=>unityShowBanner("Could not load the Unity loader from raw.githack. Check the repository or CDN availability.","error");
+document.body.appendChild(loader);
+</script>
+</body>
+</html>
